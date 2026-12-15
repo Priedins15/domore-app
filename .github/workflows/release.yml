@@ -22,12 +22,12 @@ jobs:
           - os: windows-latest
             artifact: desktop-windows
             args: "--bundles nsis,msi"
-          - os: macos-15
-            artifact: desktop-macos
-            args: "--target universal-apple-darwin --bundles app,dmg"
           - os: ubuntu-22.04
             artifact: desktop-linux
             args: "--bundles deb,appimage"
+          - os: macos-15
+            artifact: desktop-macos
+            args: "--target universal-apple-darwin --bundles app,dmg"
     steps:
       - uses: actions/checkout@v7
 
@@ -76,6 +76,20 @@ jobs:
           name: ${{ matrix.artifact }}
           path: dist/*
           if-no-files-found: error
+
+      - name: Publish to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "DoMore App $TAG" --generate-notes || true
+          for attempt in 1 2 3 4 5; do
+            gh release view "$TAG" >/dev/null 2>&1 && { gh release upload "$TAG" dist/* --clobber; exit 0; }
+            sleep 5
+          done
+          gh release upload "$TAG" dist/* --clobber
 
   android:
     name: Android APK
@@ -130,9 +144,23 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+      - name: Publish APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "DoMore App $TAG" --generate-notes || true
+          for attempt in 1 2 3 4 5; do
+            gh release view "$TAG" >/dev/null 2>&1 && { gh release upload "$TAG" dist/* --clobber; exit 0; }
+            sleep 5
+          done
+          gh release upload "$TAG" dist/* --clobber
+
   ios:
     name: iOS unsigned IPA
-    runs-on: macos-latest
+    runs-on: macos-15
     # Unsigned iOS builds are best-effort; a failure here must not block the
     # desktop and Android release artifacts.
     continue-on-error: true
@@ -171,21 +199,16 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-  release:
-    name: Publish GitHub Release
-    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') && needs.desktop.result == 'success' && needs.android.result == 'success' }}
-    needs: [desktop, android, ios]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          path: dist
-          merge-multiple: true
-
-      - name: List release files
-        run: ls -la dist
-
-      - uses: softprops/action-gh-release@v3
-        with:
-          generate_release_notes: true
-          files: dist/*
+      - name: Publish iOS IPA to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "DoMore App $TAG" --generate-notes || true
+          for attempt in 1 2 3 4 5; do
+            gh release view "$TAG" >/dev/null 2>&1 && { gh release upload "$TAG" dist/* --clobber; exit 0; }
+            sleep 5
+          done
+          gh release upload "$TAG" dist/* --clobber
