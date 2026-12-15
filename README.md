@@ -53,8 +53,8 @@ repository:
 Create a release:
 
 ```bash
-git tag v1.2.1
-git push origin v1.2.0
+git tag v1.2.4
+git push origin v1.2.4
 ```
 
 The **Build desktop and mobile apps** workflow runs on GitHub Actions (free on
@@ -74,8 +74,10 @@ Users can still override it in the setup screen.
   installed desktop/mobile shell loads the updated web app automatically (no
   store or client release needed).
 - **Native shell changes** (window config, icons, permissions, native plugins):
-  push a new tag such as `v1.2.1`, let GitHub Actions publish new artifacts, and
+  push a new tag such as `v1.2.5`, let GitHub Actions publish new artifacts, and
   download/reinstall from the GitHub Release. Existing app data stays.
+
+Latest downloads: <https://github.com/Priedins15/domore-app/releases/latest>
 - **Store-free distribution:** GitHub Releases is free and supports direct
   downloads. Desktop auto-update (Tauri Updater) can be added later by adding
   signing keys as GitHub secrets; until then, updating is re-downloading the
