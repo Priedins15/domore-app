@@ -133,6 +133,9 @@ jobs:
   ios:
     name: iOS unsigned IPA
     runs-on: macos-latest
+    # Unsigned iOS builds are best-effort; a failure here must not block the
+    # desktop and Android release artifacts.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
@@ -170,7 +173,7 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') && needs.desktop.result == 'success' && needs.android.result == 'success' }}
     needs: [desktop, android, ios]
     runs-on: ubuntu-latest
     steps:
