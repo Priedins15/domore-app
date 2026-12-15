@@ -1,0 +1,36 @@
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+*.log
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Capacitor / Android
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/res/xml/config.xml
+*.keystore
+*.jks
+
+# Capacitor / iOS
+ios/App/Pods/
+ios/App/App/public/
+ios/App/build/
+ios/App/DerivedData/
+ios/App/*.xcworkspace/xcuserdata/
+ios/App/*.xcodeproj/xcuserdata/
+ios/App/App.xcworkspace/xcuserdata/
+ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/
+*.ipa
+*.apk
+*.aab
+
+# Local release artifacts
+artifacts/

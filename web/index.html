@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f2efe6" />
+    <meta name="color-scheme" content="light" />
+    <title>DoMore — Connect your deck</title>
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./setup.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="top">
+        <div class="brand" aria-label="DoMore">
+          <span class="brand__mark">D</span>
+          <span class="brand__word">DO MORE<small>PERSONAL OS</small></span>
+        </div>
+        <span class="platform" id="platformLabel">DESKTOP / MOBILE</span>
+      </header>
+
+      <div class="grid">
+        <section class="copy">
+          <span class="eyebrow">NATIVE SHELL / CONNECT</span>
+          <h1 class="display">
+            CONNECT
+            <br />
+            <span class="serif">your deck.</span>
+          </h1>
+          <p class="lead">
+            DoMore runs on your own server. Enter the address of your deployment once and this app
+            will open your Wall, Oracle, Routines and Vault in a focused native window.
+          </p>
+          <div class="facts">
+            <span><b>01</b> SAME ACCOUNT</span>
+            <span><b>02</b> LIVE CROSS-DEVICE SYNC</span>
+            <span><b>03</b> YOUR SERVER, YOUR DATA</span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__top">
+            <span class="label">SERVER ADDRESS</span>
+            <span class="label" id="savedBadge">FIRST RUN</span>
+          </div>
+          <h2 class="display panel__title">WHERE DOES YOUR DECK LIVE?</h2>
+          <p class="panel__intro">
+            Use the HTTPS address of your DoMore deployment, for example
+            <code>https://domore.example.com</code>. Do not add <code>/app</code>.
+          </p>
+
+          <form id="setupForm" novalidate>
+            <label class="field" for="serverUrl">
+              <span class="field__label">SERVER URL</span>
+              <input
+                id="serverUrl"
+                name="serverUrl"
+                type="url"
+                inputmode="url"
+                autocomplete="url"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="https://domore.example.com"
+                required
+              />
+            </label>
+            <p class="error" id="error" role="alert" hidden></p>
+            <button class="btn" type="submit" id="connectBtn">
+              <span>CONNECT &amp; OPEN THE DECK</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+              </svg>
+            </button>
+            <button class="btn btn--ghost" type="button" id="openSavedBtn" hidden>
+              OPEN SAVED DECK
+            </button>
+          </form>
+
+          <div class="panel__foot">
+            <span class="label">SELF-HOSTED / OPEN SOURCE</span>
+            <p>
+              Sign in with your DoMore account after connecting. To change servers later, clear this
+              app's site data or reinstall; the setup screen keeps no copy of your deck.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <footer class="foot">
+        <span>TEN TRACKS / ONE SCOREBOARD</span>
+        <span>PROOF OVER PLANS</span>
+      </footer>
+    </main>
+
+    <script src="./config.js"></script>
+    <script src="./setup.js"></script>
+  </body>
+</html>

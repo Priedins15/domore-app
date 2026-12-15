@@ -1,0 +1,23 @@
+{
+  "name": "domore-app",
+  "version": "1.2.0",
+  "private": true,
+  "description": "DoMore desktop (Windows, macOS, Linux) and mobile (Android, iOS) shells",
+  "scripts": {
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
+    "mobile:sync": "cap sync",
+    "android:sync": "cap sync android",
+    "android:build": "cd android && gradlew assembleDebug",
+    "ios:sync": "cap sync ios"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "@tauri-apps/cli": "^2.13.1"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  }
+}

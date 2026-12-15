@@ -1,0 +1,15 @@
+{
+  "appId": "com.domore.app",
+  "appName": "DoMore",
+  "webDir": "web",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": ["*"]
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}

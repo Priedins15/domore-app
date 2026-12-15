@@ -1,0 +1,188 @@
+name: Build desktop and mobile apps
+
+on:
+  push:
+    tags:
+      - "v*"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    name: Desktop (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: desktop-windows
+            args: "--bundles nsis,msi"
+          - os: macos-latest
+            artifact: desktop-macos
+            args: "--target universal-apple-darwin --bundles app,dmg"
+          - os: ubuntu-22.04
+            artifact: desktop-linux
+            args: "--bundles deb,appimage"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Linux system dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libxdo-dev libssl-dev build-essential curl wget file
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Add macOS universal targets
+        if: matrix.os == 'macos-latest'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      - name: Apply optional default server URL
+        shell: bash
+        run: |
+          if [ -n "${{ vars.DOMORE_URL }}" ]; then
+            printf 'window.DOMORE_DEFAULT_URL = "%s";\n' "${{ vars.DOMORE_URL }}" > web/config.js
+          fi
+
+      - name: Build desktop bundles
+        run: npm run desktop:build -- ${{ matrix.args }}
+
+      - name: Collect build artifacts
+        shell: bash
+        run: |
+          mkdir -p dist
+          find src-tauri/target -type f \( -name "*.exe" -o -name "*.msi" -o -name "*.dmg" -o -name "*.deb" -o -name "*.AppImage" \) -exec cp {} dist/ \;
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/*
+          if-no-files-found: error
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - run: npm ci
+
+      - name: Apply optional default server URL
+        shell: bash
+        run: |
+          if [ -n "${{ vars.DOMORE_URL }}" ]; then
+            printf 'window.DOMORE_DEFAULT_URL = "%s";\n' "${{ vars.DOMORE_URL }}" > web/config.js
+          fi
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/DoMore-Android.apk
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-android
+          path: dist/*
+          if-no-files-found: error
+
+  ios:
+    name: iOS unsigned IPA
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Apply optional default server URL
+        shell: bash
+        run: |
+          if [ -n "${{ vars.DOMORE_URL }}" ]; then
+            printf 'window.DOMORE_DEFAULT_URL = "%s";\n' "${{ vars.DOMORE_URL }}" > web/config.js
+          fi
+
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
+
+      - name: Build unsigned iOS app
+        run: |
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p ../../dist Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r ../../dist/DoMore-iOS-unsigned.ipa Payload
+          ls -la ../../dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-ios
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [desktop, android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List release files
+        run: ls -la dist
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*
