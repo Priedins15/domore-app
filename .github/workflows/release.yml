@@ -159,7 +159,7 @@ jobs:
       - name: Build unsigned iOS app
         run: |
           cd ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           mkdir -p ../../dist Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           zip -r ../../dist/DoMore-iOS-unsigned.ipa Payload
