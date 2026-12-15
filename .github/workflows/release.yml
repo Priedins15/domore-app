@@ -68,7 +68,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          find src-tauri/target -type f \( -name "*.exe" -o -name "*.msi" -o -name "*.dmg" -o -name "*.deb" -o -name "*.AppImage" \) -exec cp {} dist/ \;
+          find src-tauri/target -type f \( -path "*/release/bundle/nsis/*.exe" -o -path "*/release/bundle/msi/*.msi" -o -path "*/release/bundle/dmg/*.dmg" -o -path "*/release/bundle/deb/*.deb" -o -path "*/release/bundle/appimage/*.AppImage" \) ! -name "*linuxdeploy*" -exec cp {} dist/ \;
           ls -la dist
 
       - uses: actions/upload-artifact@v7
@@ -187,9 +187,9 @@ jobs:
       - name: Build unsigned iOS app
         run: |
           cd ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          xcodebuild -project App.xcodeproj -target App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CONFIGURATION_BUILD_DIR="$PWD/build/Release-iphoneos" build
           mkdir -p ../../dist Payload
-          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          cp -R build/Release-iphoneos/App.app Payload/
           zip -r ../../dist/DoMore-iOS-unsigned.ipa Payload
           ls -la ../../dist
 
